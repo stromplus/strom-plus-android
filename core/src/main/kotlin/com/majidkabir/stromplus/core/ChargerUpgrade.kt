@@ -23,7 +23,7 @@ object SlowCharges {
         val n = slots.size
         val q = kW / 4 // kWh in a quarter at full power
         val on = 0.6 * q
-        val edge = 0.25 * q
+        val edge = 0.4 * q
         val out = mutableListOf<ChargeSession>()
         var i = 0
         while (i < n) {
