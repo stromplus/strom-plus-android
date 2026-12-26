@@ -112,8 +112,10 @@ fun InsightsScreen(store: Store, open: (String) -> Unit) {
     var days by rememberSaveable { mutableStateOf(30) }
     var insights by remember { mutableStateOf<Insights?>(null) }
     val data = state.data
-    LaunchedEffect(data, days) {
-        insights = data?.let { d -> withContext(Dispatchers.Default) { Analysis.insights(d, days) } }
+    // A car on a slow charger: its long, steady charges count as car charging.
+    val slowKW = store.garage.cars.collectAsState().value.map { it.chargeKW }.filter { it < com.majidkabir.stromplus.core.SlowCharges.SLOW_KW }.minOrNull()
+    LaunchedEffect(data, days, slowKW) {
+        insights = data?.let { d -> withContext(Dispatchers.Default) { Analysis.insights(d, days, slowChargeKW = slowKW) } }
     }
     Page(stringResource(R.string.tab_insights), refresh = { store.sync(force = true) }) {
         SyncBanner(state) { scope.launch { store.sync(force = true) } }

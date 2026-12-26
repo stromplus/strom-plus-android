@@ -1,4 +1,14 @@
 DA = {
+# A faster charger
+"Charging from a normal socket? Set 1.4–2.3 kW, and Strøm+ looks for long, steady charges in your meter data instead.": "Lader du fra en almindelig stikkontakt? Sæt 1,4–2,3 kW, så leder Strøm+ efter lange, jævne opladninger i dine måledata.",
+"A faster charger": "En hurtigere lader",
+"You charge at %@, so a charge takes about %@ and pays the dear hours too.": "Du lader med %@, så en opladning tager omkring %@ og betaler også de dyre timer.",
+"%@ charger": "%@-lader",
+"Your car takes at most %@": "Din bil tager højst %@",
+"If your car takes %@": "Hvis din bil kan tage %@",
+"≈ %@ less a year": "≈ %@ mindre om året",
+"A 22 kW charger saves no more: your car takes at most %@.": "En 22 kW-lader sparer ikke mere: din bil tager højst %@.",
+"From your %lld charges in %lld days, each put in the cheapest 15-minute slots of the hours it charged. Charging losses and the charger's price are not counted.": "Ud fra dine %lld opladninger på %lld dage, hver lagt i de billigste kvarterer af de timer, den ladede. Ladetab og laderens pris er ikke regnet med.",
 # Shared
 "Energi Data Service answered %lld.": "Energi Data Service svarede %lld.",
 "DK1 · West (Jutland, Funen)": "DK1 · Vest (Jylland, Fyn)",
@@ -387,6 +397,11 @@ DA = {
 }
 
 EXPLAIN = {
+"fasterCharger": """En langsom lader, som en almindelig stikkontakt med 1,4–2,3 kW, skal bruge det meste af natten til en opladning, så den betaler også de dyre aftentimer. En 11 kW-lader tager de samme kWh på få timer, og det kan være de billigste.
+
+Strøm+ tager hver opladning fra dine måledata og regner ud, hvad de samme kWh ville have kostet i de billigste kvarterer af de timer, bilen ladede. Den reelle besparelse kan være større, da bilen ofte er sat til længere.
+
+Ikke regnet med: prisen på laderen og installationen samt ladetab. De fleste biler tager højst 11 kW fra en hjemmelader, og 22 kW kræver en forsyning på 3 × 32 A.""",
 "priceNow": """Hvad 1 kWh koster dig i dette kvarter, alt inklusive: selve strømmen (spotpris), nettariffer, elafgift, dit elselskabs tillæg og 25 % moms.
 
 1 kWh svarer cirka til én kørsel med opvaskemaskinen eller 6 km i en elbil.

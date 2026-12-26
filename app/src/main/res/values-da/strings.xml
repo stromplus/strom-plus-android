@@ -785,4 +785,14 @@
     <string name="stored_or_sold">Gemt eller solgt</string>
     <string name="made_used_once">Produceret %1$s, heraf brugt %2$s med det samme</string>
     <string name="solar_months_subtitle_battery">Hvad panelerne lavede: grønt brugte du med det samme, gult gik til batteriet eller blev solgt. Prikkerne er dit eget forbrug. Tryk på en måned.</string>
+    <string name="slow_charger_note">Lader du fra en almindelig stikkontakt? Sæt 1,4–2,3 kW, så leder Strøm+ efter lange, jævne opladninger i dine måledata.</string>
+    <string name="faster_charger">En hurtigere lader</string>
+    <string name="faster_charger_now">Du lader med %1$s, så en opladning tager omkring %2$s og betaler også de dyre timer.</string>
+    <string name="kw_charger">%s-lader</string>
+    <string name="car_takes_at_most">Din bil tager højst %s</string>
+    <string name="if_car_takes">Hvis din bil kan tage %s</string>
+    <string name="less_a_year">≈ %s mindre om året</string>
+    <string name="no_more_with_22">En 22 kW-lader sparer ikke mere: din bil tager højst %s.</string>
+    <string name="faster_charger_basis">Ud fra dine %1$d opladninger på %2$d dage, hver lagt i de billigste kvarterer af de timer, den ladede. Ladetab og laderens pris er ikke regnet med.</string>
+    <string name="explain_faster_charger">En langsom lader, som en almindelig stikkontakt med 1,4–2,3 kW, skal bruge det meste af natten til en opladning, så den betaler også de dyre aftentimer. En 11 kW-lader tager de samme kWh på få timer, og det kan være de billigste.\n\nStrøm+ tager hver opladning fra dine måledata og regner ud, hvad de samme kWh ville have kostet i de billigste kvarterer af de timer, bilen ladede. Den reelle besparelse kan være større, da bilen ofte er sat til længere.\n\nIkke regnet med: prisen på laderen og installationen samt ladetab. De fleste biler tager højst 11 kW fra en hjemmelader, og 22 kW kræver en forsyning på 3 × 32 A.</string>
 </resources>
