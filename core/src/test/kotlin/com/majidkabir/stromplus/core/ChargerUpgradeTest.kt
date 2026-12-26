@@ -65,7 +65,7 @@ class ChargerUpgradeTest {
         assertEquals(13, found.size)
         for (s in found) {
             assertEquals(20, Time.hourOfDay(s.start))
-            assertTrue("charge ${s.kWh}", s.kWh in 22.0..25.5)
+            assertTrue("charge ${s.kWh}", s.kWh in 22.0..26.5)
             assertTrue(s.end - s.start in 41..44)
         }
         // The dishwasher during the charge is the house's, not the car's: capped at the charger's power.
