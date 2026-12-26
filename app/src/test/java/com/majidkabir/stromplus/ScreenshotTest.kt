@@ -1,6 +1,5 @@
 package com.majidkabir.stromplus
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
@@ -75,9 +74,9 @@ class ScreenshotTest {
         val up = com.majidkabir.stromplus.core.ChargerUpgrade(2.3, limit, 13, 14, 513.5, options)
         compose.setContent {
             StromTheme(dark = dark) {
-                androidx.compose.foundation.layout.Box(
-                    androidx.compose.ui.Modifier.background(androidx.compose.material3.MaterialTheme.colorScheme.background).padding(16.dp),
-                ) { com.majidkabir.stromplus.ui.plan.FasterChargerCard(up, stats) }
+                androidx.compose.material3.Surface(color = androidx.compose.material3.MaterialTheme.colorScheme.background) {
+                    androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.padding(16.dp)) { com.majidkabir.stromplus.ui.plan.FasterChargerCard(up, stats) }
+                }
             }
         }
         compose.waitForIdle()

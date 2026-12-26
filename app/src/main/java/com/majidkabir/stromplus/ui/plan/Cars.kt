@@ -559,24 +559,27 @@ internal fun FasterChargerCard(up: com.majidkabir.stromplus.core.ChargerUpgrade,
     Card {
         CardTitle(stringResource(R.string.faster_charger), icon = Icons.Rounded.EvStation, info = stringResource(R.string.faster_charger) to stringResource(R.string.explain_faster_charger))
         val minutes = s.sessions.sumOf { it.minutes } / s.sessions.size
-        Muted(stringResource(R.string.faster_charger_now, Format.kW(up.nowKW), Format.duration(minutes)))
+        Muted(stringResource(R.string.faster_charger_now, kw(up.nowKW), Format.duration(minutes)))
         for (o in up.options) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.kw_charger, Format.kW(o.kW)), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.kw_charger, kw(o.kW)), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     when {
-                        o.limited -> Muted(stringResource(R.string.car_takes_at_most, Format.kW(o.effectiveKW)), style = MaterialTheme.typography.bodySmall)
-                        up.carLimitKW == null && o.kW > 11 -> Muted(stringResource(R.string.if_car_takes, Format.kW(o.kW)), style = MaterialTheme.typography.bodySmall)
+                        o.limited -> Muted(stringResource(R.string.car_takes_at_most, kw(o.effectiveKW)), style = MaterialTheme.typography.bodySmall)
+                        up.carLimitKW == null && o.kW > 11 -> Muted(stringResource(R.string.if_car_takes, kw(o.kW)), style = MaterialTheme.typography.bodySmall)
                     }
                 }
                 Text(stringResource(R.string.less_a_year, Format.krWhole(up.perYear(o))), color = Palette.saving.ink(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             }
         }
         val limit = up.carLimitKW
-        if (limit != null && up.options.none { it.kW > 11 } && limit < 22) Muted(stringResource(R.string.no_more_with_22, Format.kW(limit)), style = MaterialTheme.typography.bodySmall)
+        if (limit != null && up.options.none { it.kW > 11 } && limit < 22) Muted(stringResource(R.string.no_more_with_22, kw(limit)), style = MaterialTheme.typography.bodySmall)
         Muted(stringResource(R.string.faster_charger_basis, up.charges, up.days), style = MaterialTheme.typography.bodySmall)
     }
 }
+
+/** A charger size as people say it: 11 kW, 7,4 kW. */
+private fun kw(v: Double) = Format.number(v, if (v % 1.0 == 0.0) 0 else 1) + "\u00A0kW"
 
 @Composable
 private fun Note(icon: ImageVector, tint: Color, text: String) = Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
