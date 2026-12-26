@@ -134,7 +134,7 @@ data class ChargerUpgrade(
             val options = SIZES.map { kW ->
                 val eff = min(kW, limit ?: kW)
                 Option(kW, eff, stats.sessions.sumOf { cheapest(data, it, eff) ?: it.cost })
-            }.filter { it.effectiveKW > car.chargeKW + 0.5 }
+            }.filter { it.effectiveKW > car.chargeKW + 0.5 }.distinctBy { it.effectiveKW } // 22 kW on an 11 kW car is the 11 kW answer
             if (options.isEmpty()) return null
             return ChargerUpgrade(car.chargeKW, limit, stats.sessions.size, stats.days, stats.cost, options)
         }
