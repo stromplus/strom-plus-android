@@ -122,6 +122,8 @@ data class CarStats(
     val cost: Double = 0.0,
     val bestCost: Double = 0.0,
     val km: Double = 0.0,
+    /** Days with meter data in the period. */
+    val days: Int = 0,
 ) {
     val price: Double? get() = if (kWh > 0) cost / kWh else null
     val per100km: Double? get() = if (km > 0) cost / km * 100 else null
@@ -129,8 +131,11 @@ data class CarStats(
 }
 
 object CarAnalysis {
-    /** Home charges in the meter data between two instants. Charges across midnight are joined. */
-    fun chargeSessions(data: EnergyData, from: Instant, to: Instant): List<ChargeSession> {
+    /**
+     * Home charges in the meter data between two instants. Charges across midnight are joined.
+     * With `slowKW` (a car on a slow charger), long steady charges of about that power are found too.
+     */
+    fun chargeSessions(data: EnergyData, from: Instant, to: Instant, slowKW: Double? = null): List<ChargeSession> {
         val out = mutableListOf<ChargeSession>()
         var day = Time.startOfDay(from)
         while (day.isBefore(to)) {
@@ -153,7 +158,22 @@ object CarAnalysis {
             }
             day = next
         }
-        return out
+        if (slowKW == null) return out
+        val slow = SlowCharges.find(data, from, to, slowKW)
+        return (slow + out.filter { f -> slow.none { it.start < f.end && f.start < it.end } }).sortedBy { it.start }
+    }
+
+    /** Days in [from, to) with (almost) all their meter data. */
+    fun meterDays(data: EnergyData, from: Instant, to: Instant): Int {
+        var n = 0
+        var day = Time.startOfDay(from)
+        while (day.isBefore(to)) {
+            val next = Time.addDays(1, day)
+            val slots = Time.slots(day, next)
+            if (slots.count { data.usage[it] != null } >= slots.count() - 8) n++
+            day = next
+        }
+        return n
     }
 
     /** `carFor` picks the car a charge belongs to (assigned, else the first car). */
@@ -164,8 +184,8 @@ object CarAnalysis {
         val end = if (exact.isEmpty()) meterEnd else maxOf(meterEnd, now)
         val start = Time.addDays(-days, end)
         val inRange = exact.filter { it.start >= Time.slot(start) && it.start < Time.slot(end) }
-        val sessions = EvccCharges.merge(chargeSessions(data, start, meterEnd), inRange).filter { carFor(it) == car.id }.sortedByDescending { it.start }
+        val sessions = EvccCharges.merge(chargeSessions(data, start, meterEnd, car.chargeKW.takeIf { it < SlowCharges.SLOW_KW }), inRange).filter { carFor(it) == car.id }.sortedByDescending { it.start }
         val kWh = sessions.sumOf { it.kWh }
-        return CarStats(sessions, kWh, sessions.sumOf { it.cost }, sessions.sumOf { it.bestCost }, car.km(kWh))
+        return CarStats(sessions, kWh, sessions.sumOf { it.cost }, sessions.sumOf { it.bestCost }, car.km(kWh), meterDays(data, start, meterEnd))
     }
 }

@@ -204,8 +204,11 @@ object Analysis {
         )
     }
 
-    /** How you used power over the `days` days ending with the newest usage data. */
-    fun insights(data: EnergyData, days: Int, now: Instant = Instant.now()): Insights {
+    /**
+     * How you used power over the `days` days ending with the newest usage data. `slowChargeKW`: a car on a slow
+     * charger, whose long steady charges count as car charging.
+     */
+    fun insights(data: EnergyData, days: Int, now: Instant = Instant.now(), slowChargeKW: Double? = null): Insights {
         val end = data.latestUsageDay?.let { Time.addDays(1, it) } ?: Time.startOfDay(now)
         val start = Time.addDays(-days, end)
         val previous = split(data, Time.addDays(-days, start), start)
@@ -253,6 +256,13 @@ object Analysis {
                 events += events(data, slots, use, base)
             }
             day = next
+        }
+        if (slowChargeKW != null) {
+            val slow = SlowCharges.find(data, start, end, slowChargeKW)
+            for (k in events.indices) {
+                val e = events[k]
+                if (slow.any { it.start < e.end && e.start < it.end }) events[k] = e.copy(charge = true)
+            }
         }
         val hours = (0 until 24).map { h ->
             HourStat(h, if (dayCount > 0) hourKWh[h] / dayCount else 0.0, if (hourPriceN[h] > 0) hourPrice[h] / hourPriceN[h] else null)
@@ -334,6 +344,8 @@ data class LoadEvent(
     /** Where the run's kWh fell (by the day's price levels), as it ran and at the best start. */
     val split: LevelSplit = LevelSplit(),
     val bestSplit: LevelSplit = LevelSplit(),
+    /** Part of a slow charger's charge (found by its own shape). */
+    val charge: Boolean = false,
 ) {
     enum class Kind { CAR, COOKING, APPLIANCE }
 
@@ -343,7 +355,7 @@ data class LoadEvent(
     /** A guess from size, power and time of day. Cooking happens when you eat, so it is never counted as movable. */
     val kind: Kind
         get() {
-            if (peakKW >= 6 && kWh >= 5) return Kind.CAR
+            if (charge || (peakKW >= 6 && kWh >= 5)) return Kind.CAR
             val hour = Time.hourOfDay(start)
             if (hour in 16..18 && length <= 8) return Kind.COOKING
             return Kind.APPLIANCE

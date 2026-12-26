@@ -1,6 +1,8 @@
 package com.majidkabir.stromplus
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onRoot
 import androidx.test.core.app.ApplicationProvider
@@ -61,6 +63,28 @@ class ScreenshotTest {
     @Test @Config(qualifiers = "w411dp-h2400dp-night-xxhdpi") fun planDark() = shot("dark-plan", "plan", dark = true)
     @Test @Config(qualifiers = "w411dp-h3200dp-night-xxhdpi") fun batteryDark() = shot("dark-battery", "battery", dark = true, until = "Lower bill")
     @Test @Config(qualifiers = "w411dp-h2400dp-night-xxhdpi") fun insightsDark() = shot("dark-insights", "insights", dark = true, until = "Day by day")
+
+    /** The faster-charger card for a car on a normal socket (the sample car charges at 11 kW, so it never shows there). */
+    private fun fasterCharger(name: String, dark: Boolean = false, limit: Double? = 11.0) {
+        val from = 1_900_000
+        val sessions = List(13) { com.majidkabir.stromplus.core.ChargeSession(from + it * 96, from + it * 96 + 41, 23.4, 39.5, from + it * 96, 39.5) }
+        val stats = com.majidkabir.stromplus.core.CarStats(sessions, 304.2, 513.5, 513.5, 1690.0, 14)
+        val options = listOf(com.majidkabir.stromplus.core.ChargerUpgrade.Option(11.0, 11.0, 402.1)) +
+            if (limit == null) listOf(com.majidkabir.stromplus.core.ChargerUpgrade.Option(22.0, 22.0, 389.9)) else emptyList()
+        val up = com.majidkabir.stromplus.core.ChargerUpgrade(2.3, limit, 13, 14, 513.5, options)
+        compose.setContent {
+            StromTheme(dark = dark) {
+                androidx.compose.material3.Surface(color = androidx.compose.material3.MaterialTheme.colorScheme.background) {
+                    androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.padding(16.dp)) { com.majidkabir.stromplus.ui.plan.FasterChargerCard(up, stats) }
+                }
+            }
+        }
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage("build/outputs/roborazzi/$name.png")
+    }
+
+    @Test @Config(qualifiers = "w411dp-h600dp-xxhdpi") fun fasterChargerCard() = fasterCharger("card-faster-charger")
+    @Test @Config(qualifiers = "da-w411dp-h600dp-night-xxhdpi") fun fasterChargerDanishDark() = fasterCharger("card-faster-charger-da-dark", dark = true, limit = null)
 
     /** The widget's clock, as it draws on the home screen. */
     @Test fun widgetDial() {

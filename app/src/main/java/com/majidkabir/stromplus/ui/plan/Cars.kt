@@ -277,6 +277,7 @@ fun CarDetailScreen(store: Store, id: String, back: () -> Unit) {
                 }
                 val stats = remember(data, days, car, assignments, exact) { CarAnalysis.stats(data, car, days, carFor, now, exact) }
                 CostCard(car, store.garage, stats, days, state.hasToken) { days = it }
+                remember(data, car, stats) { com.majidkabir.stromplus.core.ChargerUpgrade.of(data, car, stats) }?.let { FasterChargerCard(it, stats) }
                 if (stats.sessions.isNotEmpty()) SessionsCard(car, store.garage, cars, stats.sessions)
                 SpecsCard(car, data.price(Time.slot(now)) ?: 0.0)
             }
@@ -552,6 +553,34 @@ private fun CostCard(car: Car, garage: Garage, s: com.majidkabir.stromplus.core.
     }
 }
 
+/** What the same charges would have cost with an 11 or 22 kW charger, for a car on a slower one. */
+@Composable
+internal fun FasterChargerCard(up: com.majidkabir.stromplus.core.ChargerUpgrade, s: com.majidkabir.stromplus.core.CarStats) {
+    Card {
+        CardTitle(stringResource(R.string.faster_charger), icon = Icons.Rounded.EvStation, info = stringResource(R.string.faster_charger) to stringResource(R.string.explain_faster_charger))
+        val minutes = s.sessions.sumOf { it.minutes } / s.sessions.size
+        Muted(stringResource(R.string.faster_charger_now, kw(up.nowKW), Format.duration(minutes)))
+        for (o in up.options) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.kw_charger, kw(o.kW)), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    when {
+                        o.limited -> Muted(stringResource(R.string.car_takes_at_most, kw(o.effectiveKW)), style = MaterialTheme.typography.bodySmall)
+                        up.carLimitKW == null && o.kW > 11 -> Muted(stringResource(R.string.if_car_takes, kw(o.kW)), style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+                Text(stringResource(R.string.less_a_year, Format.krWhole(up.perYear(o))), color = Palette.saving.ink(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            }
+        }
+        val limit = up.carLimitKW
+        if (limit != null && up.options.none { it.kW > 11 } && limit < 22) Muted(stringResource(R.string.no_more_with_22, kw(limit)), style = MaterialTheme.typography.bodySmall)
+        Muted(stringResource(R.string.faster_charger_basis, up.charges, up.days), style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+/** A charger size as people say it: 11 kW, 7,4 kW. */
+private fun kw(v: Double) = Format.number(v, if (v % 1.0 == 0.0) 0 else 1) + "\u00A0kW"
+
 @Composable
 private fun Note(icon: ImageVector, tint: Color, text: String) = Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
     Icon(icon, null, tint = tint, modifier = Modifier.size(20.dp))
@@ -707,6 +736,7 @@ fun CarEditor(garage: Garage, car: Car?, evcc: com.majidkabir.stromplus.data.Evc
                 NumberStepper(stringResource(R.string.charging_loss), draft.chargingEfficiency, 0.75..0.98, 0.01, { Format.percent(1 - it) }) { draft = draft.copy(chargingEfficiency = it) }
             }
             Muted(stringResource(R.string.car_figures_note), style = MaterialTheme.typography.bodySmall)
+            Muted(stringResource(R.string.slow_charger_note), style = MaterialTheme.typography.bodySmall)
             if (car != null) TextButton(onClick = { confirm = true }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.remove_car), color = MaterialTheme.colorScheme.error) }
             Spacer(Modifier.height(16.dp))
         }
